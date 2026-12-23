@@ -104,6 +104,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.NightList(
 }
 
 private fun what(row: MorningRow) = when (row.kind) {
+    MorningKind.STARTED -> "You pressed play"
     MorningKind.TIMER -> "Timer ran out"
     MorningKind.JUMPED -> "You jumped ahead ${minutes(row.jumpedMs)}"
     MorningKind.PAUSED -> "You paused it yourself"

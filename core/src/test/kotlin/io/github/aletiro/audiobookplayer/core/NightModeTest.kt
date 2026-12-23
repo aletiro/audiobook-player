@@ -130,6 +130,11 @@ class NightModeTest {
         assertEquals(at(24, 3, 40), rows[3].at)
     }
 
+    @Test fun `a play followed by a shake is listed as pressing play`() {
+        val n = night.play(0, 10 * MIN).stillAwake(4 * MIN, 14 * MIN).timerRanOut(9 * MIN, 19 * MIN)
+        assertEquals(listOf(MorningKind.STARTED, MorningKind.STILL_AWAKE), MorningList.rows(n).map { it.kind })
+    }
+
     @Test fun `clips close in on the last remembered moment`() {
         val n = night.play(0, 100 * MIN).timerRanOut(5 * MIN, 105 * MIN)
         val trueSleep = 102 * MIN + 20_000

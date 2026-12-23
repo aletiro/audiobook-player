@@ -1,6 +1,6 @@
 package io.github.aletiro.audiobookplayer.core
 
-enum class MorningKind { TIMER, JUMPED, PAUSED, STILL_AWAKE, MOVED, CUT_OFF }
+enum class MorningKind { STARTED, TIMER, JUMPED, PAUSED, STILL_AWAKE, MOVED, CUT_OFF }
 
 data class MorningRow(
     val at: Long,
@@ -21,8 +21,9 @@ object MorningList {
                 MorningRow(s.startedAt, MorningKind.JUMPED, s.startPos, s.jumpedMs)
             s.start == StretchStart.STILL_AWAKE ->
                 MorningRow(s.startedAt, MorningKind.STILL_AWAKE, s.startPos)
-            s.start == StretchStart.SEEK || s.end == StretchEnd.AWAKE_AGAIN ->
+            s.start == StretchStart.SEEK ->
                 MorningRow(s.startedAt, MorningKind.MOVED, s.startPos)
+            s.end == StretchEnd.AWAKE_AGAIN -> MorningRow(s.startedAt, MorningKind.STARTED, s.startPos)
             s.end == StretchEnd.TIMER -> MorningRow(s.startedAt, MorningKind.TIMER, s.startPos)
             else -> MorningRow(s.startedAt, MorningKind.CUT_OFF, s.startPos)
         }
