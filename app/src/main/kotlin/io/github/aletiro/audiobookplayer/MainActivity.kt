@@ -114,8 +114,8 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         val app = app
         val engine = app.engine
+        if (savedInstanceState == null || app.scanner.state.value.running) app.scan()
         if (savedInstanceState == null) {
-            app.scan()
             app.scope.launch { if (app.settings.first().checkUpdates) app.updater.check(automatic = true) }
         }
 
@@ -187,7 +187,7 @@ class MainActivity : ComponentActivity() {
                                 val scan by app.scanner.state.collectAsStateWithLifecycle()
                                 val update by app.updater.state.collectAsStateWithLifecycle()
                                 LibraryScreen(
-                                    books.orEmpty(), settings.folder != null, scan,
+                                    books.orEmpty(), settings.folder != null, if (books == null) scan.copy(running = true) else scan,
                                     banner = { UpdateBanner(update, settings.skippedUpdate, updates) },
                                     actions = object : LibraryActions {
                                         override fun chooseFolder() = pickFolder.launch(null)

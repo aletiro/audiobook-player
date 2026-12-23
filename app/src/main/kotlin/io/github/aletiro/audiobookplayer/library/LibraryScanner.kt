@@ -46,7 +46,8 @@ class LibraryScanner(
     private val reader: AudioFileReader = AudioFileReader(context),
     private val onChanged: suspend (bookId: String) -> Unit = {},
 ) {
-    private val _state = MutableStateFlow(ScanState())
+    // Counts as running until the first scan is done, so the library never claims to be empty too early.
+    private val _state = MutableStateFlow(ScanState(running = true))
     val state: StateFlow<ScanState> = _state.asStateFlow()
     private val oneAtATime = Mutex()
 
