@@ -15,6 +15,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.Lifecycle
@@ -121,7 +122,9 @@ class MainActivity : ComponentActivity() {
         setContent {
             val state by engine.state.collectAsStateWithLifecycle()
             val loaded by app.settings.collectAsStateWithLifecycle(null)
-            val settings = loaded ?: return@setContent
+            // NavDisplay builds each screen once and keeps it, so what the screens show has to be read from
+            // state. A plain value would stay as it was when the screen opened.
+            val settings by rememberUpdatedState(loaded ?: return@setContent)
             val screens = rememberSaveable(saver = androidx.compose.runtime.saveable.listSaver(
                 save = { it.map(Screen::name) }, restore = { names -> mutableStateListOf<Screen>().apply { addAll(names.map(Screen::valueOf)) } },
             )) { mutableStateListOf(Screen.LIBRARY).also { if (settings.lastBookId != null) it.add(Screen.PLAYER) } }
@@ -138,8 +141,8 @@ class MainActivity : ComponentActivity() {
                 }
             }
             // The clip search plays and pauses, so the list must not depend on that.
-            val morning = remember(state, now) { engine.morning() }
-            val atNight = state.nightMode && screens.last() == Screen.PLAYER && state.book != null
+            val morning by rememberUpdatedState(remember(state, now) { engine.morning() })
+            val atNight by rememberUpdatedState(state.nightMode && screens.last() == Screen.PLAYER && state.book != null)
             // At night, the two big buttons also work on the lock screen.
             SideEffect { setShowWhenLocked(atNight) }
 
