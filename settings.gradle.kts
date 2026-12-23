@@ -25,4 +25,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "audiobook-player"
-include(":core")
+include(":app", ":core")

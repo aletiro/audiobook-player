@@ -5,6 +5,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class ChapterMark(val title: String, val startMs: Long)
 
+@Serializable
 data class AudioTrack(
     val uri: String,
     val title: String,
