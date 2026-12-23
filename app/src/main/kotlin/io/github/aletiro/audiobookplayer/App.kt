@@ -14,6 +14,7 @@ import io.github.aletiro.audiobookplayer.playback.ExoDeck
 import io.github.aletiro.audiobookplayer.playback.PhoneSurroundings
 import io.github.aletiro.audiobookplayer.playback.PlaybackEngine
 import io.github.aletiro.audiobookplayer.playback.RoomPlaybackStore
+import io.github.aletiro.audiobookplayer.playback.SessionPlayer
 import io.github.aletiro.audiobookplayer.update.Updater
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -28,6 +29,7 @@ class App : Application() {
     val settings: Flow<AppSettings> by lazy { settingsStore.data }
     val deck by lazy { ExoDeck(this) }
     val engine by lazy { PlaybackEngine(deck, RoomPlaybackStore(db.books(), settingsStore), PhoneSurroundings(this), scope) }
+    val sessionPlayer by lazy { SessionPlayer(deck.player, engine) }
     val scanner by lazy { LibraryScanner(this, db.books(), onChanged = { engine.reload(it) }) }
     val backup by lazy { BackupFile(this, db) }
     val updater by lazy { Updater(this) }

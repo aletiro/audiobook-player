@@ -39,7 +39,7 @@ class PlaybackService : MediaSessionService() {
         val open = PendingIntent.getActivity(
             this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        val session = MediaSession.Builder(this, SessionPlayer(app.deck.player, engine))
+        val session = MediaSession.Builder(this, app.sessionPlayer)
             .setSessionActivity(open)
             .setCallback(Callback())
             .setMediaButtonPreferences(buttons(engine.state.value.nightMode))
