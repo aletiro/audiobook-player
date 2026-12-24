@@ -135,6 +135,27 @@ class PlaybackEngineTest {
         assertEquals((104 * MIN).toDouble(), deck.positionMs.toDouble(), 500.0)
     }
 
+    @Test fun `putting the phone down after pressing play does not count`() = world(23) {
+        engine.play()
+        pass(8 * SEC)
+        assertFalse(engine.awake())
+        pass(5 * MIN)
+        assertFalse(state.playing)
+        assertEquals(100 * MIN, deck.positionMs)
+    }
+
+    @Test fun `moving the phone asks for another chapter only near the end`() = world(14) {
+        engine.setSleep(SleepChoice.EndOfChapter)
+        engine.play()
+        pass(30 * SEC)
+        val left = state.timer!!.leftMs
+        assertTrue(left > MIN)
+        assertFalse(engine.awake())
+        pass(left - 20 * SEC)
+        assertTrue(engine.awake())
+        assertTrue(state.timer!!.leftMs > MIN)
+    }
+
     @Test fun `losing the earbuds at night goes back`() = world(23) {
         engine.play()
         pass(3 * MIN)

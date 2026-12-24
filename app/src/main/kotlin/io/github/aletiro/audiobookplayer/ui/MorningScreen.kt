@@ -108,7 +108,7 @@ private fun what(row: MorningRow) = when (row.kind) {
     MorningKind.TIMER -> "Timer ran out"
     MorningKind.JUMPED -> "You jumped ahead ${minutes(row.jumpedMs)}"
     MorningKind.PAUSED -> "You paused it yourself"
-    MorningKind.STILL_AWAKE -> "You moved or shook the phone"
+    MorningKind.STILL_AWAKE -> "You moved the phone"
     MorningKind.MOVED -> "You moved the book yourself"
     MorningKind.CUT_OFF -> "The sound was cut off"
 }

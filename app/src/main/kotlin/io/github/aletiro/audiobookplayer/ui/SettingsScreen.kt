@@ -69,7 +69,7 @@ fun SettingsScreen(s: AppSettings, folderName: String?, message: String?, versio
             Heading("All sleep timers")
             Label("Fade out over the last")
             Choice(listOf(10, 30, 45, 60), s.fadeSeconds, { "$it s" }) { v -> actions.change { it.copy(fadeSeconds = v) } }
-            Toggle("Shake to restart the timer", "The phone buzzes briefly when it noticed.", s.shake) { on -> actions.change { it.copy(shake = on) } }
+            Toggle("Turn or shake the phone to restart the timer", "Picking it up or flipping it is enough. It buzzes briefly when it noticed.", s.shake) { on -> actions.change { it.copy(shake = on) } }
             Toggle("Keep playing while I walk", "Steps restart the timer. Android asks for permission to notice them.", s.walking, actions::setWalking)
 
             Heading("Look")

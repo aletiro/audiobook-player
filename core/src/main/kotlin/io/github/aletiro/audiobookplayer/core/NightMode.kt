@@ -8,7 +8,7 @@ import kotlinx.serialization.Serializable
  * Night mode in one rule: the book only moves forward past a point if the listener was awake there.
  *
  * A night is a list of stretches. A stretch begins at the last place where the listener was
- * certainly awake (they pressed play, jumped ahead, or shook the phone). If the timer runs out, or
+ * certainly awake (they pressed play, jumped ahead, or moved the phone). If the timer runs out, or
  * the sound is cut off, the next play returns to the start of that stretch. If the listener pauses,
  * they were awake at the pause, so the next play carries on from there.
  */
@@ -79,7 +79,7 @@ data class Night(
         )
     }
 
-    /** A shake, or walking: a sign of being awake that doesn't move the book. */
+    /** The phone was moved, or walking: a sign of being awake that doesn't move the book. */
     fun stillAwake(now: Long, pos: Long): Night = begin(now, pos, pos, StretchStart.STILL_AWAKE)
 
     /** The listener moved the book by hand, so they are awake at the new place. */
