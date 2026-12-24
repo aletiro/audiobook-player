@@ -10,7 +10,7 @@ import android.hardware.SensorManager
 import android.os.VibrationEffect
 import android.os.Vibrator
 import androidx.core.content.ContextCompat
-import io.github.aletiro.audiobookplayer.core.ShakeDetector
+import io.github.aletiro.audiobookplayer.core.MoveDetector
 import io.github.aletiro.audiobookplayer.data.AppSettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
@@ -18,7 +18,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 
-/** Watches for a shake and for steps, only while a sleep timer runs. */
+/** Watches for the phone being turned or shaken, and for steps, only while a sleep timer runs. */
 class AwakeSensors(private val context: Context, private val engine: PlaybackEngine) {
     private val sensors = context.getSystemService(SensorManager::class.java)
 
@@ -42,12 +42,12 @@ class AwakeSensors(private val context: Context, private val engine: PlaybackEng
     }
 
     private val shakes = object : SensorEventListener {
-        private val detector = ShakeDetector()
+        private val detector = MoveDetector()
         override fun onSensorChanged(e: SensorEvent) {
             val g = SensorManager.GRAVITY_EARTH
-            val shaken = detector.onSample(e.timestamp / 1_000_000, e.values[0] / g, e.values[1] / g, e.values[2] / g)
+            val moved = detector.onSample(e.timestamp / 1_000_000, e.values[0] / g, e.values[1] / g, e.values[2] / g)
             // The short buzz confirms it with closed eyes.
-            if (shaken && engine.awake()) {
+            if (moved && engine.awake()) {
                 context.getSystemService(Vibrator::class.java)
                     ?.vibrate(VibrationEffect.createOneShot(60, VibrationEffect.DEFAULT_AMPLITUDE))
             }

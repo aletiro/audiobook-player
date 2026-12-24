@@ -1,5 +1,7 @@
 package io.github.aletiro.audiobookplayer.core
 
+import kotlin.math.cos
+import kotlin.math.sin
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
@@ -35,15 +37,37 @@ class RulesTest {
         assertFalse(t.fading)
     }
 
-    @Test fun `a shake is several strong movements, a bump is not`() {
-        val d = ShakeDetector()
-        assertFalse(d.onSample(0, 0f, 0f, 3f))
-        assertFalse(d.onSample(50, 0f, 0f, 1f))
-        assertFalse(d.onSample(5_000, 0f, 0f, 3f))
-        d.onSample(5_050, 0f, 0f, 1f)
-        assertFalse(d.onSample(5_300, 2.5f, 0f, 1f))
-        d.onSample(5_350, 0f, 0f, 1f)
-        assertTrue(d.onSample(5_600, 2.5f, 0f, 1f))
+    /** Feeds 50 samples a second, as the phone does. [at] gives the acceleration for a time in ms. */
+    private fun MoveDetector.moves(ms: Long, from: Long = 0, at: (Long) -> Triple<Double, Double, Double>): Int =
+        (from until from + ms step 20).count { t -> at(t - from).let { (x, y, z) -> onSample(t, x.toFloat(), y.toFloat(), z.toFloat()) } }
+
+    /** Lies flat for a second, tilts by [degrees] within [ms], then stays like that. */
+    private fun tilt(degrees: Double, ms: Long) = { t: Long ->
+        val a = Math.toRadians(degrees * ((t - 1_000.0) / ms).coerceIn(0.0, 1.0))
+        Triple(sin(a), 0.0, cos(a))
+    }
+
+    @Test fun `turning the phone counts once`() {
+        assertEquals(1, MoveDetector().moves(5_000, at = tilt(60.0, 700)))
+        assertEquals(1, MoveDetector().moves(5_000, at = tilt(180.0, 1_000)))
+    }
+
+    @Test fun `small and slow movements in bed do not count`() {
+        assertEquals(0, MoveDetector().moves(5_000, at = tilt(25.0, 300)))
+        assertEquals(0, MoveDetector().moves(20_000, at = tilt(90.0, 15_000)))
+    }
+
+    @Test fun `a light shake counts, a bump does not`() {
+        val bump = { t: Long -> Triple(if (t in 1_000..1_060) 2.5 else 0.0, 0.0, 1.0) }
+        assertEquals(0, MoveDetector().moves(5_000, at = bump))
+        val shake = { t: Long -> Triple(if (t in 1_000..1_060 || t in 1_300..1_360) 1.3 else 0.0, 0.0, 1.0) }
+        assertEquals(1, MoveDetector().moves(5_000, at = shake))
+    }
+
+    @Test fun `picking up the phone while the sensor was off is not a turn`() {
+        val d = MoveDetector()
+        d.moves(2_000) { Triple(0.0, 0.0, 1.0) }
+        assertEquals(0, d.moves(2_000, from = 60_000) { Triple(0.0, 1.0, 0.0) })
     }
 
     @Test fun `backup survives a round trip and rejects other files`() {

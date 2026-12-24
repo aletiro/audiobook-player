@@ -14,7 +14,7 @@ The app must not lose their place. One rule covers it: **the book only moves pas
 | Earbuds disconnected, another app took the sound, app was stopped, file error | the start of the stretch |
 | Paused by hand | the pause, minus the smart rewind |
 | "I heard this" (big button, "next" on earbuds) | one minute further, and playing at once |
-| Shake or steps | that moment. The timer restarts |
+| Phone turned or shaken, or steps | that moment. The timer restarts. Ignored in the first 15 seconds after play, while the phone is put down |
 | Skip, chapter or bookmark | the chosen place |
 
 Keep these true:

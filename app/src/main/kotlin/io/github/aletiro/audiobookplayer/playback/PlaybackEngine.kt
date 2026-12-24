@@ -254,9 +254,14 @@ class PlaybackEngine(
     /** "Previous" on the earbuds. */
     fun previous() = skip(-BACK_MS)
 
-    /** A shake, or steps: the listener is awake. Returns true if it changed something. */
+    /** The phone was turned or shaken, or steps: the listener is awake. Returns true if it changed something. */
     fun awake(): Boolean {
-        if (!deck.on || _state.value.timer == null || clipLeftMs != null) return false
+        val timer = _state.value.timer
+        if (!deck.on || timer == null || clipLeftMs != null) return false
+        // Putting the phone down after pressing play is no news, and the timer is still full.
+        if (timer.durationMs - timer.leftMs < JUST_STARTED_MS) return false
+        // Only near the end of the chapter does this ask for another one.
+        if (chapterEnd != null && timer.leftMs > CHAPTER_ENDS_SOON_MS) return false
         if (_state.value.nightMode) {
             settings.night?.let { setNight(it.stillAwake(around.now(), deck.positionMs)) }
             startNightTimer()
@@ -537,6 +542,8 @@ class PlaybackEngine(
 
     companion object {
         const val TICK_MS = 250L
+        const val JUST_STARTED_MS = 15_000L
+        const val CHAPTER_ENDS_SOON_MS = 60_000L
         const val NEXT_MS = 30_000L
         const val BACK_MS = 30_000L
         private const val SAVE_EVERY_MS = 5_000L
