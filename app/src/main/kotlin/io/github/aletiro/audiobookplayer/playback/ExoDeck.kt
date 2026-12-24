@@ -43,8 +43,13 @@ class ExoDeck(context: Context) : Deck {
                 listener?.onChanged()
             }
 
+            private var wasOn = false
+
             override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
-                if (!playWhenReady && reason != Player.PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST) {
+                // Also called when only the reason changes, such as earbuds disconnecting during a pause.
+                val stopped = wasOn && !playWhenReady
+                wasOn = playWhenReady
+                if (stopped && reason != Player.PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST) {
                     listener?.onCutOff()
                 } else {
                     listener?.onChanged()
